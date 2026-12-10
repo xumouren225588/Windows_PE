@@ -86,7 +86,7 @@ jobs:
         shell: pwsh
         run: |
           choco install windows-adk-all  -y # https://go.microsoft.com/fwlink/?linkid=2165884
-          pip install requests
+          pip install requests lanzou-resolver
       - name: Checkout
         uses: actions/checkout@v6
       - name: Build image
@@ -104,8 +104,9 @@ jobs:
           dism /Mount-Image /ImageFile:"%ISO_ROOT%\sources\boot.wim" /index:1 /MountDir:"%WINPE_ROOT%"
           dism /Image:"%WINPE_ROOT%" /Add-Package /PackagePath:"%WINPE_PATH%\amd64\WinPE_OCs\zh-cn\lp.cab"
           dism /Image:"%WINPE_ROOT%" /Add-Package /PackagePath:"%WINPE_PATH%\amd64\WinPE_OCs\WinPE-FontSupport-ZH-CN.cab"
-          python get-dg.py "https://eassos.lanzoue.com/DG64Lite" -d -o ./dg.zip
-          powershell -NoProfile -Command "Expand-Archive -Path '.\dg.zip' -DestinationPath '.\data' -Force"
+          mkdir op
+          lanzou-resolver --download --output-dir ./op "https://eassos.lanzoue.com/DG64Lite"
+          powershell -Command "Get-ChildItem -Path '.\op' -Filter '*.zip' -Recurse | Expand-Archive -DestinationPath '.\data' -Force"
           powershell -NoProfile -Command "Expand-Archive -Path '.\winns.zip' -DestinationPath '.\data' -Force"
           xcopy "data\*" "%WINPE_ROOT%\Windows\System32\" /E /H /Y
           copy "%WINDIR%\System32\oledlg.dll" "%WINPE_ROOT%\Windows\System32\"
